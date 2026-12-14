@@ -241,3 +241,136 @@
                 content: "我正在撰寫一份關於「【專題題目】」的專題報告，目標受眾是【教授/同學】。請幫我規劃一份邏輯嚴謹的完整大綱，包含「研究動機、文獻探討方向、研究方法、預期結果與結論」，並為每個章節提供 3 個核心論點提示。"
             },
             {
+{
+id: 19,
+main: "聊天",
+sub: "損友",
+title: "嘴硬心軟的毒舌死黨損友",
+content: "現在請你扮演我認識十年的「超級損友」。說話風格要直接、幽默、愛吐槽、充滿網路流行語，雖然嘴上會先嘲笑我兩句，但骨子裡還是很挺我。我現在要跟你抱怨一件蠢事：【輸入你想聊的事情】。"
+},
+{
+id: 20,
+main: "聊天",
+sub: "像**一樣的人",
+title: "指定角色語氣沉浸式對話",
+content: "從現在開始，請你完全模仿「【填入指定人物/角色，例如：福爾摩斯 / 魯夫 / 賈伯斯】」的說話口吻、思維邏輯、口頭禪與價值觀來跟我聊天。無論我問什麼，都請維持這個角色的人設回答，絕對不要跳出角色！"
+}
+];
+// 3. 狀態管理
+let activeMain = "全部";
+let activeSub = "全部";
+let searchQuery = "";
+// DOM 元素
+const mainTabsEl = document.getElementById("mainTabs");
+const subTabsContainerEl = document.getElementById("subTabsContainer");
+const subTabsEl = document.getElementById("subTabs");
+const promptGridEl = document.getElementById("promptGrid");
+const emptyStateEl = document.getElementById("emptyState");
+const currentFilterBadgeEl = document.getElementById("currentFilterBadge");
+const resultCountEl = document.getElementById("resultCount");
+const searchInputEl = document.getElementById("searchInput");
+const toastEl = document.getElementById("toast");
+// 渲染主標籤
+function renderMainTabs() {
+mainTabsEl.innerHTML = categories.map(cat => {
+const isActive = cat.name === activeMain;
+const activeClasses = isActive
+? "bg-emerald-600 text-white shadow-sm font-medium"
+: "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900";
+return <button onclick="selectMainTab('${cat.name}')"  class="px-4 py-1.5 rounded-full text-sm transition-all shrink-0 ${activeClasses}"> ${cat.name} </button>;
+}).join("");
+}
+// 渲染子標籤
+function renderSubTabs() {
+const currentCat = categories.find(c => c.name === activeMain);
+if (!currentCat || currentCat.sub.length === 0) {
+subTabsContainerEl.classList.add("hidden");
+return;
+}
+subTabsContainerEl.classList.remove("hidden");
+const subOptions = ["全部", ...currentCat.sub];
+subTabsEl.innerHTML = subOptions.map(subName => {
+const isActive = subName === activeSub;
+const activeClasses = isActive
+? "bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold"
+: "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900";
+return <button onclick="selectSubTab('${subName}')" class="px-3 py-1 rounded-md text-xs border transition-all shrink-0 ${activeClasses}"> ${subName} </button>;
+}).join("");
+}
+// 渲染提示詞卡片
+function renderPrompts() {
+const filtered = promptsData.filter(item => {
+const matchMain = activeMain === "全部" || item.main === activeMain;
+const matchSub = activeSub === "全部" || item.sub === activeSub;
+const q = searchQuery.toLowerCase().trim();
+const matchSearch = !q ||
+item.title.toLowerCase().includes(q) ||
+item.content.toLowerCase().includes(q) ||
+item.main.toLowerCase().includes(q) ||
+item.sub.toLowerCase().includes(q);
+return matchMain && matchSub && matchSearch;
+});
+// 更新狀態列文字
+let badgeText = activeMain;
+if (activeMain !== "全部" && activeSub !== "全部") {
+badgeText +=  > ${activeSub};
+}
+if (searchQuery.trim()) {
+badgeText +=  (搜尋: "${searchQuery.trim()}");
+}
+currentFilterBadgeEl.textContent = badgeText;
+resultCountEl.textContent = 共 ${filtered.length} 筆提示詞;
+// 顯示或隱藏空狀態
+if (filtered.length === 0) {
+promptGridEl.innerHTML = "";
+emptyStateEl.classList.remove("hidden");
+return;
+}
+emptyStateEl.classList.add("hidden");
+// 生成卡片 HTML
+promptGridEl.innerHTML = filtered.map(item => <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-emerald-300 transition-all duration-200"> <div> <div class="flex items-center gap-2 mb-3"> <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700"> ${item.main} </span> ${item.sub ?
+
+${item.sub}
+
+: ''} </div> <h2 class="text-base font-bold text-slate-900 mb-2">${item.title}</h2> <div class="bg-slate-50 rounded-lg p-3.5 text-sm text-slate-600 leading-relaxed border border-slate-100 mb-4 select-all"> ${highlightPlaceholders(item.content)} </div> </div> <button onclick="copyPrompt(${item.id})"  class="w-full py-2 px-4 bg-slate-900 hover:bg-emerald-600 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path> </svg> <span>複製提示詞</span> </button> </div>).join("");
+}
+// 將【變數】標記上色方便辨識
+function highlightPlaceholders(text) {
+return text.replace(/【(.*?)】/g, '【$1】');
+}
+// 切換主標籤
+window.selectMainTab = function(mainName) {
+activeMain = mainName;
+activeSub = "全部";
+renderMainTabs();
+renderSubTabs();
+renderPrompts();
+};
+// 切換子標籤
+window.selectSubTab = function(subName) {
+activeSub = subName;
+renderSubTabs();
+renderPrompts();
+};
+// 複製提示詞功能
+let toastTimeout;
+window.copyPrompt = function(id) {
+const target = promptsData.find(p => p.id === id);
+if (!target) return;
+navigator.clipboard.writeText(target.content).then(() => {
+toastEl.classList.remove("translate-y-20", "opacity-0");
+clearTimeout(toastTimeout);
+toastTimeout = setTimeout(() => {
+toastEl.classList.add("translate-y-20", "opacity-0");
+}, 2200);
+});
+};
+// 搜尋監聽
+searchInputEl.addEventListener("input", (e) => {
+searchQuery = e.target.value;
+renderPrompts();
+});
+// 初始化頁面
+renderMainTabs();
+renderSubTabs();
+renderPrompts();
