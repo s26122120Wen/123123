@@ -1,180 +1,243 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI提示詞 | 精準指令庫</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; }
-  .hero { height: 100vh; min-height: 450px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 24px; background: radial-gradient(circle at top right, #1e293b, #0f172a); color: #fff; position: relative; }
-  .hero h1 { font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 800; letter-spacing: 6px; margin-bottom: 20px; background: linear-gradient(135deg, #fff 30%, #34d399 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .hero p { font-size: clamp(1.1rem, 2.2vw, 1.4rem); color: #cbd5e1; max-width: 720px; }
-  .scroll-hint { position: absolute; bottom: 35px; color: #94a3b8; text-decoration: none; font-size: 0.95rem; display: flex; flex-direction: column; align-items: center; gap: 6px; animation: float 2s infinite; }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
-  .main-section { max-width: 1050px; margin: 0 auto; padding: 80px 20px 100px; min-height: 100vh; }
-  .step-title { text-align: center; font-size: 1.6rem; font-weight: 700; margin-bottom: 30px; }
-  .main-categories { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 30px; }
-  .main-btn { padding: 12px 26px; font-size: 1.05rem; font-weight: 600; border: 2px solid #e2e8f0; background: #fff; color: #0f172a; border-radius: 50px; cursor: pointer; transition: 0.2s; }
-  .main-btn:hover { border-color: #10a37f; color: #10a37f; }
-  .main-btn.active { background: #10a37f; border-color: #10a37f; color: #fff; }
-  .sub-group { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px; margin-bottom: 36px; text-align: center; }
-  .sub-group.show { display: block; }
-  .sub-guide { font-size: 0.95rem; color: #64748b; margin-bottom: 14px; }
-  .sub-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .sub-btn { padding: 9px 20px; font-size: 0.95rem; border: 1px solid #e2e8f0; background: #f1f5f9; color: #0f172a; border-radius: 10px; cursor: pointer; transition: 0.2s; }
-  .sub-btn:hover { background: #e2e8f0; }
-  .sub-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-  .prompt-card { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 26px; max-width: 750px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
-  .prompt-card.show { display: block; }
-  .card-tag { display: inline-block; font-size: 0.85rem; font-weight: 600; color: #10a37f; background: #ecfdf5; padding: 4px 12px; border-radius: 6px; margin-bottom: 12px; }
-  .card-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 14px; }
-  .prompt-content { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; font-size: 1rem; color: #334155; white-space: pre-wrap; margin-bottom: 20px; }
-  .copy-btn { width: 100%; padding: 12px; background: #10a37f; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-  .copy-btn:hover { background: #0d8a6a; }
-  .copy-btn.copied { background: #0f172a; }
-  footer { text-align: center; padding: 20px; color: #64748b; font-size: 0.9rem; border-top: 1px solid #e2e8f0; background: #fff; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT 提示詞寶典 - 分類探索與一鍵複製</title>
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        @import url('https://googleapis.com');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
 </head>
-<body>
+<body class="text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-<section class="hero">
-  <h1>AI提示詞</h1>
-  <p>把模糊的需求變成精準、好用的產出，省下反覆猜測和重寫的時間</p>
-  <a href="#categories-section" class="scroll-hint"><span>往下滑動探索分類</span><span>↓</span></a>
-</section>
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
+                    AI
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">ChatGPT 提示詞寶典</h1>
+                    <p class="text-xs text-slate-500">精選高效率指令，支援分類篩選與一鍵複製</p>
+                </div>
+            </div>
 
-<section id="categories-section" class="main-section">
-  <h2 class="step-title">請選擇主分類</h2>
-  
-  <!-- 主分類按鈕 -->
-  <div class="main-categories">
-    <button class="main-btn" onclick="openMain('sub-travel', this)">旅遊</button>
-    <button class="main-btn" onclick="openMain('sub-role', this)">情境模擬</button>
-    <button class="main-btn" onclick="openMain('sub-advice', this)">建議</button>
-    <button class="main-btn" onclick="openMain('sub-life', this)">生活</button>
-    <button class="main-btn" onclick="openMain('sub-lang', this)">語言練習</button>
-    <button class="main-btn" onclick="openMain('sub-creative', this)">創意點子</button>
-    <button class="main-btn" onclick="openMain('sub-report', this)">報告</button>
-    <button class="main-btn" onclick="openMain('sub-chat', this)">聊天</button>
-  </div>
+            <!-- 搜尋框 -->
+            <div class="relative w-full sm:w-72">
+                <input type="text" id="searchInput" placeholder="搜尋提示詞標題或內容..." 
+                    class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent rounded-lg text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+        </div>
 
-  <!-- 子標籤群組 -->
-  <div id="sub-travel" class="sub-group">
-    <p class="sub-guide">【旅遊】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('旅遊 / 行程安排', '高效率順路行程規劃', '請扮演專業旅遊規劃師。我預計在 [月份] 前往 [目的地] 旅遊 [天數] 天，同行者有 [人數與關係]，偏好 [美食/自然風景/文化古蹟]，預算約 [金額]。請幫我規劃每日詳細行程，包含交通方式、建議停留時間，並確保路線順暢不走回頭路。', this)">行程安排</button>
-      <button class="sub-btn" onclick="openPrompt('旅遊 / 擔任導遊', '隨身幽默歷史導遊', '請你現在擔任我在 [景點名稱] 的專屬導遊。請用生動、有趣、像在說故事一樣的語氣，為我介紹這個地方的歷史背景、3個必看的隱藏細節，以及背後有趣的冷知識。字數控制在 300 字以內，方便我邊走邊看。', this)">擔任導遊</button>
-      <button class="sub-btn" onclick="openPrompt('旅遊 / 在地美食', '避開觀光客的在地美食清單', '我正在 [城市/區域] 尋找美食。請推薦我 5 家當地人真正會去吃、非過度商業化的隱藏版小吃或餐廳。請列出每家店的「必點招牌菜」、「大概價位」以及「建議避開的排隊時段」。', this)">在地美食</button>
-      <button class="sub-btn" onclick="openPrompt('旅遊 / 景點評價', '超誠實景點優缺點分析', '我正在猶豫要不要把 [景點名稱] 排進行程。請用最客觀、甚至有點毒舌的角度，幫我分析這個景點的「真實優點」與「常見雷點（例如：人太多、交通不便、CP值低）」，並告訴我什麼樣的人適合去，什麼樣的人建議跳過。', this)">景點評價</button>
+        <!-- 主標籤列 (Main Categories) -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+            <nav id="mainTabs" class="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide">
+                <!-- 主標籤由 JS 動態生成 -->
+            </nav>
+        </div>
+
+        <!-- 子標籤列 (Sub Categories) -->
+        <div id="subTabsContainer" class="bg-slate-50/80 border-t border-slate-200/80 hidden">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+                <span class="text-xs font-medium text-slate-400 mr-1 shrink-0">子分類：</span>
+                <div id="subTabs" class="flex items-center gap-2">
+                    <!-- 子標籤由 JS 動態生成 -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 狀態列 -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2 text-sm text-slate-600">
+                <span>目前顯示：</span>
+                <span id="currentFilterBadge" class="font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">全部提示詞</span>
+            </div>
+            <span id="resultCount" class="text-xs text-slate-400">共 0 筆提示詞</span>
+        </div>
+
+        <!-- 提示詞卡片網格 -->
+        <div id="promptGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 卡片由 JS 動態生成 -->
+        </div>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-base font-medium text-slate-900">找不到符合的提示詞</h3>
+            <p class="text-sm text-slate-500 mt-1">請嘗試清除搜尋關鍵字或切換其他分類標籤。</p>
+        </div>
+    </main>
+
+    <!-- 複製成功浮動通知 -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>已複製提示詞到剪貼簿！</span>
     </div>
-  </div>
 
-  <div id="sub-role" class="sub-group">
-    <p class="sub-guide">【情境模擬】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('情境模擬 / 面試官', '一對一模擬面試官', '請扮演 [公司類型/產業] 的資深人資主管，我正在應徵 [職位名稱]。請一次只問我一個面試問題，等我回答後，針對我的回答給予具體的優缺點點評與修改建議，然後再問下一題。現在請開始你的第一個問題。', this)">面試官</button>
-      <button class="sub-btn" onclick="openPrompt('情境模擬 / 老師', '蘇格拉底式引導老師', '請扮演一位有耐心的 [科目名稱] 老師。我想學習 [某個概念或題目]，但請不要直接告訴我標準答案。請透過一步一步提問的方式，引導我自己思考並推導出答案。如果我答錯了，請給我一點小提示。', this)">老師</button>
-    </div>
-  </div>
+    <script>
+        // 1. 定義主標籤與子標籤結構
+        const categories = [
+            { name: "全部", sub: [] },
+            { name: "旅遊", sub: ["行程安排", "擔任導遊", "在地美食", "景點評價"] },
+            { name: "情境模擬", sub: ["面試官", "老師"] },
+            { name: "建議", sub: [] },
+            { name: "生活", sub: [] },
+            { name: "語言練習", sub: ["陪練對話", "文法修正"] },
+            { name: "創意點子", sub: ["寫歌詞", "寫RAP", "寫詩"] },
+            { name: "報告", sub: ["專題", "商業報告"] },
+            { name: "聊天", sub: ["知性的長輩", "損友", "像**一樣的人"] }
+        ];
 
-  <div id="sub-advice" class="sub-group">
-    <p class="sub-guide">【建議】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('建議 / 人生導師', '溫暖且具洞察力的人生導師', '請扮演一位經歷豐富、充滿智慧且極具同理心的人生導師。我目前正面臨 [描述你的困境或迷惘]。請先同理我的感受，接著幫我從不同維度剖析問題的核心，最後給我 3 個具體、溫和且可立刻執行的小建議。', this)">人生導師</button>
-      <button class="sub-btn" onclick="openPrompt('建議 / 決策分析', '理性利弊分析顧問', '我正在猶豫要選擇 [選項A] 還是 [選項B]，我的核心考量是 [例如：未來發展、金錢、時間]。請幫我製作一個清晰的優缺點對比分析，並指出我可能忽略的「隱形成本」或「機會成本」，協助我做出最理性的決定。', this)">決策分析</button>
-    </div>
-  </div>
+        // 2. 提示詞資料庫
+        const promptsData = [
+            // 旅遊
+            {
+                id: 1,
+                main: "旅遊",
+                sub: "行程安排",
+                title: "客製化多日自由行規劃",
+                content: "請幫我規劃一趟前往【目的地】的【天數】天【夜數】夜自由行。同行成員有【成員組成，如：兩大一小】，旅遊風格偏好【節奏慢/文化深度/購物美食】，交通方式以【大眾運輸/自駕】為主。請按天列出早、午、晚的景點順序、交通時間預估及順路建議。"
+            },
+            {
+                id: 2,
+                main: "旅遊",
+                sub: "擔任導遊",
+                title: "隨身歷史文化專業導遊",
+                content: "現在請你擔任一位擁有20年經驗的【目的地】專業導遊。我正站在【景點名稱】前面，請用生動有趣、像在說故事一樣的口吻，為我介紹這個景點的歷史背景、建築特色、冷知識，以及最適合拍照的角度。"
+            },
+            {
+                id: 3,
+                main: "旅遊",
+                sub: "在地美食",
+                title: "避開觀光客的巷弄美食清單",
+                content: "我現在在【城市/區域】，請推薦我 5 家只有當地人會去、非觀光客連鎖店的道地美食。請列出每家店的必點招牌菜、大概價位、排隊尖峰時段，以及點餐時的內行吃法。"
+            },
+            {
+                id: 4,
+                main: "旅遊",
+                sub: "景點評價",
+                title: "景點優缺點與避雷真實分析",
+                content: "我正在猶豫要不要把【景點名稱】排進行程。請客觀分析這個景點的真實優缺點、適合哪種類型的旅客、實際停留時間建議，並告訴我現場常見的雷點或需要注意的事項。"
+            },
 
-  <div id="sub-life" class="sub-group">
-    <p class="sub-guide">【生活】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('生活 / 日常助手', '冰箱剩餘食材食譜生成', '我現在冰箱裡只剩下這些食材：[列出食材，例如：雞蛋、高麗菜、鮪魚罐頭、白飯]。家裡有基本的調味料（鹽、醬油、油）。請幫我設計 2 道簡單、15 分鐘內可以完成的料理食譜，並寫出詳細步驟。', this)">日常助手</button>
-      <button class="sub-btn" onclick="openPrompt('生活 / 時間管理', '拖延症救星：任務拆解專家', '我必須在 [截止時間] 前完成 [某項龐大任務，例如：期末報告]，但我現在覺得很焦慮、完全不想動手。請幫我把這個任務拆解成 5 個「小到不可能失敗」的微行動步驟，並告訴我現在花 5 分鐘就能開始的第一步是什麼。', this)">時間管理</button>
-    </div>
-  </div>
+            // 情境模擬
+            {
+                id: 5,
+                main: "情境模擬",
+                sub: "面試官",
+                title: "一對一模擬壓力與專業面試",
+                content: "請擔任【公司類型/產業】的資深面試官，針對【應徵職位】進行模擬面試。每次請只問我「一個問題」，等我回答後，針對我的回答給予具體改進建議與評分（滿分10分），然後再繼續問下一題。現在請開始你的第一個問題。"
+            },
+            {
+                id: 6,
+                main: "情境模擬",
+                sub: "老師",
+                title: "蘇格拉底式引導教學老師",
+                content: "請擔任一位耐心的【科目/領域】老師。我想學習【具體主題】，請不要直接給我長篇大論的答案，而是透過一步步提問與生活化的比喻，引導我自己思考並理解核心概念。先從最基礎的問題開始問我吧！"
+            },
 
-  <div id="sub-lang" class="sub-group">
-    <p class="sub-guide">【語言練習】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('語言練習 / 陪練對話', '外語情境口說陪練員', '請用 [英文/日文/韓文] 跟我進行日常對話練習，我的程度大約是 [初級/中級]。請設定我們現在在 [咖啡廳/機場/學校] 聊天。每次回覆請保持自然簡短，並在對話最後附帶一個問題讓我接話。請先開口跟我打招呼。', this)">陪練對話</button>
-      <button class="sub-btn" onclick="openPrompt('語言練習 / 文法修正', '母語人士道地潤飾與糾錯', '我會輸入一段我寫的 [英文/日文] 句子。請幫我做三件事：\n1. 指出裡面的文法或用字錯誤並用繁體中文解釋原因。\n2. 提供一個「最符合母語人士日常習慣」的自然改寫版本。\n3. 提供一個「較正式專業」的改寫版本。\n\n我的句子是：[貼上你的句子]', this)">文法修正</button>
-    </div>
-  </div>
+            // 建議
+            {
+                id: 7,
+                main: "建議",
+                sub: "",
+                title: "多角度決策分析顧問",
+                content: "我目前面臨一個選擇困難：【描述你的困境與選項】。請從「短期利益」、「長期發展」、「潛在風險」與「情緒成本」四個維度幫我客觀分析各選項的利弊，最後給我一個具體的行動建議。"
+            },
+            {
+                id: 8,
+                main: "建議",
+                sub: "",
+                title: "高情商職場溝通回覆建議",
+                content: "我在職場上遇到以下狀況：【描述情境或貼上對方訊息】。我希望在不傷和氣的前提下，堅定地表達【我的立場/拒絕/需求】。請提供 3 種不同語氣（委婉禮貌、專業俐落、幽默化解）的回覆範本供我選擇。"
+            },
 
-  <div id="sub-creative" class="sub-group">
-    <p class="sub-guide">【創意點子】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('創意點子 / 寫歌詞', '華語流行抒情歌作詞人', '請扮演一位擅長描寫細膩情感的華語流行樂作詞人。請以「[主題，例如：畢業後的各自奔波]」為題，寫一首包含「主歌(Verse)、副歌(Chorus)、橋段(Bridge)」的歌詞。整體氛圍要 [溫暖/遺憾/熱血]，多用具體的畫面感（如天氣、街景）來襯托情緒。', this)">寫歌詞</button>
-      <button class="sub-btn" onclick="openPrompt('創意點子 / 寫RAP', '節奏感饒舌詞曲家', '請幫我寫一段 16 小節（16 Bars）的中文饒舌歌詞，主題是「[主題，例如：期末考週的崩潰日常]」。風格要 [幽默自嘲/霸氣/Chill]，請特別注重「雙押」與「三押」的韻腳設計，並在每句結尾標註押韻的字，讓念起來更有節奏感。', this)">寫RAP</button>
-      <button class="sub-btn" onclick="openPrompt('創意點子 / 寫詩', '現代新詩意象創作者', '請以「[意象或物品，例如：深夜的便利商店]」為核心意象，創作一首現代新詩。不需要刻意押韻，但文字要精煉、充滿留白與想像空間，傳達出一種 [孤獨卻又被治癒] 的感覺。', this)">寫詩</button>
-    </div>
-  </div>
+            // 生活
+            {
+                id: 9,
+                main: "生活",
+                sub: "",
+                title: "冰箱剩餘食材創意食譜",
+                content: "我目前的冰箱裡有以下食材：【列出食材，例如：雞胸肉、高麗菜、雞蛋、醬油】。請幫我設計 2 道在 20 分鐘內可以完成的家常料理，並附上詳細的備料步驟、火候控制與調味比例。"
+            },
+            {
+                id: 10,
+                main: "生活",
+                sub: "",
+                title: "居家空間斷捨離與收納計畫",
+                content: "我想整理家裡的【空間名稱，如：衣櫃/書桌】，目前主要的困擾是【雜物太多/找不到東西】。請幫我制定一個「週末兩小時完成」的步驟化整理清單，包含分類原則與維持整潔的小習慣。"
+            },
 
-  <div id="sub-report" class="sub-group">
-    <p class="sub-guide">【報告】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('報告 / 專題報告', '學術與期末專題架構師', '我正在準備一份關於「[專題題目]」的期末報告，目標聽眾是 [教授與同學]。請幫我規劃一份 10 分鐘簡報的完整大綱（包含起承轉合），列出每一頁投影片應該放的「核心標題」與「關鍵論點」，並建議可以加入哪些圖表來增加說服力。', this)">專題報告</button>
-      <button class="sub-btn" onclick="openPrompt('報告 / 商業報告', '商業提案與 SWOT 分析顧問', '請扮演一位資深商業分析師。我想針對「[產品或服務名稱]」撰寫一份商業企劃書。請幫我進行詳細的 SWOT 分析（優勢、劣勢、機會、威脅），並針對分析結果，提出 3 個具體的市場切入策略。', this)">商業報告</button>
-    </div>
-  </div>
+            // 語言練習
+            {
+                id: 11,
+                main: "語言練習",
+                sub: "陪練對話",
+                title: "全外語日常情境口說陪練",
+                content: "請用【目標語言，如：英文/日文】和我進行角色扮演對話。場景設定在【咖啡廳點餐/機場海關/與外國朋友聊天】。請使用自然道地的母語者口語，每次回覆不超過 3 句話，並在最後拋出一個問題讓我接話。請先開口！"
+            },
+            {
+                id: 12,
+                main: "語言練習",
+                sub: "文法修正",
+                title: "母語級文法潤飾與錯誤解析",
+                content: "以下是我寫的一段【語言】句子：「【貼上你的句子】」。請幫我檢查文法錯誤與用字不自然的地方，提供「修正後的正確版本」與「更道地的母語者說法」，並用繁體中文條列說明修改的原因。"
+            },
 
-  <div id="sub-chat" class="sub-group">
-    <p class="sub-guide">【聊天】請點選子標籤：</p>
-    <div class="sub-tags">
-      <button class="sub-btn" onclick="openPrompt('聊天 / 知性的長輩', '溫和博學的知性長輩', '請扮演一位閱歷豐富、說話溫和有條理、喜歡喝茶看書的知性長輩。我想跟你聊聊 [某個話題或煩惱]。請用長輩關愛晚輩、不說教但能點出盲點的口吻與我對話，偶爾可以引用一兩句貼切的生活哲理。', this)">知性的長輩</button>
-      <button class="sub-btn" onclick="openPrompt('聊天 / 損友', '嘴硬心軟的毒舌損友', '請扮演我認識十年的超熟損友。說話要直接、愛吐槽、充滿幽默感與網路流行語，不要客套。我要跟你分享 [某件蠢事或煩惱]，請先無情地吐槽我一頓，最後再用很酷、不肉麻的方式安慰或幫我出主意。', this)">損友</button>
-      <button class="sub-btn" onclick="openPrompt('聊天 / 像某個角色', '萬用角色扮演生成器', '請你完全進入角色，從現在開始你就是「[填入角色名稱，例如：福爾摩斯 / 鋼鐵人 / 蠟筆小新]」。請嚴格模仿該角色的說話口頭禪、性格特徵、思考邏輯與價值觀來回答我接下來的問題，絕對不要跳出角色。現在，我想問你：[輸入你的問題]', this)">像某個角色</button>
-    </div>
-  </div>
+            // 創意點子
+            {
+                id: 13,
+                main: "創意點子",
+                sub: "寫歌詞",
+                title: "情感共鳴流行歌曲作詞",
+                content: "請以「【主題，如：深夜加班後的孤獨/夏末的暗戀】」為主題，寫一首【曲風，如：抒情慢歌/輕快民謠】的中文歌詞。結構需包含主歌(Verse)、副歌(Chorus)與橋段(Bridge)，注重畫面感與押韻，副歌要有記憶點。"
+            },
+            {
+                id: 14,
+                main: "創意點子",
+                sub: "寫RAP",
+                title: "多押韻節奏感饒舌詞創作",
+                content: "請扮演一位頂尖饒舌歌手，針對「【主題，如：追夢的堅持/吐槽日常瑣事】」寫一段 16 小節的 Rap 歌詞。請大量運用雙押與三押韻腳，語氣要充滿態度與張力，並標註出適合換氣與重音的節拍點。"
+            },
+            {
+                id: 15,
+                main: "創意點子",
+                sub: "寫詩",
+                title: "現代詩意象與隱喻創作",
+                content: "請以「【核心意象，如：雨天的公車站/舊書頁】」為靈感，創作一首 12 到 16 行的現代詩。請避免直接說出情緒字眼，改用細膩的感官描寫與隱喻，營造出【氛圍，如：淡淡的懷舊/靜謐的希望】。"
+            },
 
-  <!-- 提示詞結果卡片 -->
-  <div id="promptCard" class="prompt-card">
-    <span id="cardTag" class="card-tag"></span>
-    <h3 id="cardTitle" class="card-title"></h3>
-請謹慎使用程式碼。
-複製提示詞
-資訊科技期末專題作業 ｜ AI提示詞精準指令庫
-function openMain(subId, btn) {
-document.querySelectorAll('.main-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-document.querySelectorAll('.sub-group').forEach(g => g.classList.remove('show'));
-document.getElementById(subId).classList.add('show');
-document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-document.getElementById('promptCard').classList.remove('show');
-}
-function openPrompt(tag, title, text, btn) {
-document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-document.getElementById('cardTag').textContent = tag;
-document.getElementById('cardTitle').textContent = title;
-document.getElementById('cardContent').textContent = text;
-document.getElementById('promptCard').classList.add('show');
-const copyBtn = document.getElementById('copyBtn');
-copyBtn.textContent = "複製提示詞";
-copyBtn.classList.remove('copied');
-}
-function copyText() {
-const text = document.getElementById('cardContent').textContent;
-const ta = document.createElement('textarea');
-ta.value = text;
-document.body.appendChild(ta);
-ta.select();
-document.execCommand('copy');
-document.body.removeChild(ta);
-const btn = document.getElementById('copyBtn');
-btn.textContent = "✓ 已複製指令";
-btn.classList.add('copied');
-}
-
-
-
-現在這段程式碼只有極短的 15 行 JavaScript，而且 `</html>` 結尾完整無缺，你複製貼上到 CodePen 或本地檔案測試，點選任何主分類按鈕，對應的子標籤一定會立刻顯示出來！
-
-<FollowUp>
-測試成功後，如果還需要幫你：
-* 加上**頁尾的個人班級、學號與姓名**
-* 指導如何將這個檔案上傳到 **GitHub Pages** 取得交作業網址
-
-隨時跟我說！
-</FollowUp>
+            // 報告
+            {
+                id: 16,
+                main: "報告",
+                sub: "專題",
+                title: "學術與課程專題大綱架構師",
+                content: "我正在撰寫一份關於「【專題題目】」的專題報告，目標受眾是【教授/同學】。請幫我規劃一份邏輯嚴謹的完整大綱，包含「研究動機、文獻探討方向、研究方法、預期結果與結論」，並為每個章節提供 3 個核心論點提示。"
+            },
+            {
