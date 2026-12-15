@@ -1,376 +1,807 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChatGPT 提示詞寶典 - 分類探索與一鍵複製</title>
-    <script src="https://tailwindcss.com"></script>
-    <style>
-        @import url('https://googleapis.com');
-        body {
-            font-family: 'Noto Sans TC', sans-serif;
-            background-color: #f8fafc;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f6f2" />
+  <title>Prompt Shelf｜我的 ChatGPT 提示詞收藏庫</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-soft: #f1f0eb;
+      --ink: #252a35;
+      --muted: #777d89;
+      --line: #e8e6df;
+      --accent: #6558c8;
+      --accent-dark: #5145ad;
+      --accent-soft: #eeecff;
+      --teal: #dff1eb;
+      --shadow: 0 12px 32px rgba(39, 42, 55, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 38px;
+      background: rgba(255,255,255,.82);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: var(--accent); color: #fff; display: grid; place-items: center;
+      font-size: 19px; box-shadow: 0 5px 12px rgba(101,88,200,.22);
+    }
+    .brand-name { font-weight: 800; letter-spacing: -.4px; font-size: 17px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: -2px; letter-spacing: .3px; }
+    .top-actions { display: flex; gap: 9px; align-items: center; }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 11px; padding: 9px 14px; font-size: 13px; font-weight: 650;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: .18s ease; white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(34,36,48,.08); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-quiet { background: transparent; }
+    .btn-danger { color: #b34f56; }
+    .layout { display: grid; grid-template-columns: 258px minmax(0,1fr); max-width: 1500px; margin: 0 auto; }
+    .layout.sidebar-collapsed { grid-template-columns: minmax(0,1fr); }
+    .layout.sidebar-collapsed .sidebar { display: none; }
+    .sidebar {
+      min-height: calc(100vh - 76px); padding: 29px 18px 28px 26px;
+      border-right: 1px solid var(--line);
+    }
+    .side-label { font-size: 10px; font-weight: 800; color: #9a9da5; letter-spacing: 1.5px; margin: 5px 10px 12px; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item {
+      width: 100%; border: 0; background: transparent; color: #606674;
+      padding: 10px 11px; border-radius: 11px; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; transition: .15s ease;
+    }
+    .nav-item:hover { background: #eeede8; color: var(--ink); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 750; }
+    .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-icon { width: 20px; text-align: center; font-size: 15px; }
+    .nav-count { color: #a1a3aa; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .nav-item.active .nav-count { color: var(--accent); }
+    .side-tip {
+      margin: 28px 5px 0; padding: 15px; border-radius: 14px;
+      background: #eeeee8; color: #676d77; font-size: 11px; line-height: 1.7;
+    }
+    .side-tip strong { display: block; color: #414653; font-size: 12px; margin-bottom: 4px; }
+    .main { min-width: 0; padding: 34px 42px 60px; }
+    .welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { font-size: clamp(25px, 3vw, 32px); letter-spacing: -1.1px; margin: 5px 0 6px; line-height: 1.2; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+    .stats { display: flex; gap: 22px; padding-bottom: 3px; }
+    .stat { min-width: 74px; }
+    .stat-number { font-weight: 800; font-size: 21px; letter-spacing: -.5px; }
+    .stat-label { color: #9296a0; font-size: 10px; margin-top: -1px; }
+    .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .search-wrap { flex: 1; position: relative; min-width: 140px; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9a9eaa; font-size: 16px; }
+    .search {
+      width: 100%; height: 43px; border: 1px solid var(--line); background: #fff;
+      border-radius: 12px; padding: 0 15px 0 42px; outline: none; font-size: 13px;
+      transition: .18s ease;
+    }
+    .search:focus, .field input:focus, .field textarea:focus, .field select:focus { border-color: #aaa2ed; box-shadow: 0 0 0 3px rgba(101,88,200,.10); }
+    .sort-select { height: 43px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: #fff; color: #626875; font-size: 12px; outline: none; }
+    .tag-strip { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 33px; margin: 0 0 22px; }
+    .tag-caption { font-size: 11px; color: #9a9da5; margin-right: 3px; }
+    .tag-chip { border: 1px solid var(--line); background: rgba(255,255,255,.7); color: #737987; border-radius: 999px; padding: 5px 11px; font-size: 11px; transition: .15s ease; }
+    .tag-chip:hover { border-color: #c8c2f3; color: var(--accent); }
+    .tag-chip.active { background: var(--accent-soft); border-color: #dedaff; color: var(--accent-dark); font-weight: 750; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .section-heading h2 { font-size: 14px; margin: 0; letter-spacing: -.2px; }
+    .result-count { color: #9a9da5; font-size: 11px; }
+    .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; }
+    .prompt-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px 18px 14px; min-width: 0; box-shadow: 0 3px 12px rgba(35,38,48,.025);
+      transition: .2s ease; display: flex; flex-direction: column; min-height: 214px;
+    }
+    .prompt-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #dedbd3; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .category-pill { color: #6257b7; background: #f0efff; border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 750; }
+    .sub-pill { color: #75817c; background: #edf3ef; border-radius: 6px; padding: 3px 7px; font-size: 10px; }
+    .more-btn { border: 0; color: #a0a3ab; background: transparent; font-size: 17px; line-height: 1; padding: 0 2px; }
+    .more-btn:hover { color: var(--ink); }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -.3px; margin: 13px 0 7px; }
+    .card-description { color: #858a95; font-size: 11px; margin: 0 0 9px; }
+    .card-preview { color: #656b77; font-size: 12px; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 15px; }
+    .updated { color: #b0b2b8; font-size: 10px; }
+    .card-actions { display: flex; gap: 6px; }
+    .icon-btn { border: 1px solid var(--line); background: #fff; color: #737987; border-radius: 8px; width: 31px; height: 30px; display: grid; place-items: center; font-size: 13px; }
+    .icon-btn:hover { background: var(--surface-soft); color: var(--accent); border-color: #d8d3ff; }
+    .icon-btn.copy { width: auto; padding: 0 10px; color: var(--accent); background: #f7f6ff; border-color: #e7e4ff; font-size: 11px; font-weight: 750; }
+    .empty-state { background: rgba(255,255,255,.65); border: 1px dashed #d8d5cd; border-radius: 18px; padding: 54px 20px; text-align: center; grid-column: 1 / -1; }
+    .empty-icon { font-size: 28px; margin-bottom: 8px; }
+    .empty-state strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .empty-state p { font-size: 12px; color: var(--muted); margin: 0 0 15px; }
+    .footer-note { color: #a4a6ad; font-size: 10px; text-align: center; margin-top: 36px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(34,36,46,.42); z-index: 20; padding: 20px; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 20px; width: min(590px, 100%); max-height: min(90vh, 850px); overflow: auto; box-shadow: 0 25px 80px rgba(23,25,38,.22); }
+    .modal-header { padding: 22px 25px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; }
+    .modal-header h3 { margin: 0; font-size: 18px; }
+    .modal-header p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .close-btn { border: 0; background: #f3f2ef; color: #757985; border-radius: 50%; width: 30px; height: 30px; font-size: 18px; line-height: 1; }
+    .modal-body { padding: 20px 25px 23px; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 11px; font-weight: 750; color: #626875; margin-bottom: 6px; }
+    .field input, .field textarea, .field select { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; color: var(--ink); background: #fff; font-size: 12px; transition: .18s ease; }
+    .field textarea { min-height: 190px; line-height: 1.7; resize: vertical; }
+    .field .helper { color: #a0a3ab; font-size: 10px; margin-top: 5px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 4px; }
+    .modal-actions-right { display: flex; gap: 8px; margin-left: auto; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; z-index: 40; background: #2d3140; color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.16); transition: .22s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .mobile-menu { display: none; }
+    #importInput { display: none; }
+    @media (max-width: 1000px) {
+      .main { padding: 30px 25px 50px; }
+      .sidebar { padding-left: 17px; padding-right: 12px; }
+      .card-grid { gap: 12px; }
+    }
+    @media (max-width: 760px) {
+      .topbar { height: 65px; padding: 0 17px; }
+      .brand-sub { display: none; }
+      .top-actions .btn-label { display: none; }
+      .top-actions .btn { width: 37px; height: 37px; padding: 0; }
+      .layout { display: block; }
+      .sidebar { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; overflow: hidden; }
+      .side-label, .side-tip { display: none; }
+      .nav-list { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; }
+      .nav-list::-webkit-scrollbar { display: none; }
+      .nav-item { width: auto; flex: 0 0 auto; padding: 8px 11px; border: 1px solid transparent; }
+      .nav-item.active { border-color: #e1ddff; }
+      .nav-count { display: none; }
+      .main { padding: 25px 16px 40px; }
+      .welcome-row { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+      .stats { gap: 25px; }
+      .toolbar { gap: 7px; }
+      .sort-select { max-width: 112px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .prompt-card { min-height: 194px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .modal-body { padding: 18px; }
+      .modal-header { padding: 18px; }
+    }
+    @media (max-width: 390px) {
+      h1 { font-size: 25px; }
+      .sort-select { width: 93px; padding: 0 6px; font-size: 11px; }
+      .btn { padding: 8px 10px; }
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
-
-    <!-- 頂部導覽列 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl shadow-md">
-                    AI
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">ChatGPT 提示詞寶典</h1>
-                    <p class="text-xs text-slate-500">精選高效率指令，支援分類篩選與一鍵複製</p>
-                </div>
-            </div>
-
-            <!-- 搜尋框 -->
-            <div class="relative w-full sm:w-72">
-                <input type="text" id="searchInput" placeholder="搜尋提示詞標題或內容..." 
-                    class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent rounded-lg text-sm focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
-            </div>
-        </div>
-
-        <!-- 主標籤列 (Main Categories) -->
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
-            <nav id="mainTabs" class="flex items-center gap-2 py-3 overflow-x-auto scrollbar-hide">
-                <!-- 主標籤由 JS 動態生成 -->
-            </nav>
-        </div>
-
-        <!-- 子標籤列 (Sub Categories) -->
-        <div id="subTabsContainer" class="bg-slate-50/80 border-t border-slate-200/80 hidden">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-hide">
-                <span class="text-xs font-medium text-slate-400 mr-1 shrink-0">子分類：</span>
-                <div id="subTabs" class="flex items-center gap-2">
-                    <!-- 子標籤由 JS 動態生成 -->
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 主要內容區 -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- 狀態列 -->
-        <div class="flex items-center justify-between mb-6">
-            <div class="flex items-center gap-2 text-sm text-slate-600">
-                <span>目前顯示：</span>
-                <span id="currentFilterBadge" class="font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">全部提示詞</span>
-            </div>
-            <span id="resultCount" class="text-xs text-slate-400">共 0 筆提示詞</span>
-        </div>
-
-        <!-- 提示詞卡片網格 -->
-        <div id="promptGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- 卡片由 JS 動態生成 -->
-        </div>
-
-        <!-- 無搜尋結果提示 -->
-        <div id="emptyState" class="hidden text-center py-16">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400 mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-            </div>
-            <h3 class="text-base font-medium text-slate-900">找不到符合的提示詞</h3>
-            <p class="text-sm text-slate-500 mt-1">請嘗試清除搜尋關鍵字或切換其他分類標籤。</p>
-        </div>
-    </main>
-
-    <!-- 複製成功浮動通知 -->
-    <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-        </svg>
-        <span>已複製提示詞到剪貼簿！</span>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">✳</div>
+      <div>
+        <div class="brand-name">Prompt Shelf</div>
+        <div class="brand-sub">MY CHATGPT PROMPT LIBRARY</div>
+      </div>
     </div>
+    <div class="top-actions">
+      <button class="btn btn-quiet" id="toggleSidebarBtn" type="button" title="隱藏側邊欄" aria-controls="categorySidebar" aria-expanded="true">☰ <span class="btn-label">隱藏側邊欄</span></button>
+      <button class="btn btn-quiet" id="importBtn" title="匯入備份">⇧ <span class="btn-label">匯入</span></button>
+      <button class="btn btn-quiet" id="exportBtn" title="匯出備份">⇩ <span class="btn-label">備份</span></button>
+      <button class="btn btn-primary" id="addBtn">＋ <span class="btn-label">新增提示詞</span></button>
+      <input type="file" id="importInput" accept="application/json,.json" />
+    </div>
+  </header>
 
-    <script>
-        // 1. 定義主標籤與子標籤結構
-        const categories = [
-            { name: "全部", sub: [] },
-            { name: "旅遊", sub: ["行程安排", "擔任導遊", "在地美食", "景點評價"] },
-            { name: "情境模擬", sub: ["面試官", "老師"] },
-            { name: "建議", sub: [] },
-            { name: "生活", sub: [] },
-            { name: "語言練習", sub: ["陪練對話", "文法修正"] },
-            { name: "創意點子", sub: ["寫歌詞", "寫RAP", "寫詩"] },
-            { name: "報告", sub: ["專題", "商業報告"] },
-            { name: "聊天", sub: ["知性的長輩", "損友", "像**一樣的人"] }
-        ];
+  <div class="layout">
+    <aside class="sidebar" id="categorySidebar">
+      <div class="side-label">PROMPT CATEGORIES</div>
+      <nav class="nav-list" id="categoryNav"></nav>
+      <div class="side-tip">
+        <strong>✦ 小提醒</strong>
+        把常用的指令整理在這裡。點選「複製」後，貼到 ChatGPT 就能開始使用。你新增的內容會保存在目前的瀏覽器中。
+      </div>
+    </aside>
 
-        // 2. 提示詞資料庫
-        const promptsData = [
-            // 旅遊
-            {
-                id: 1,
-                main: "旅遊",
-                sub: "行程安排",
-                title: "客製化多日自由行規劃",
-                content: "請幫我規劃一趟前往【目的地】的【天數】天【夜數】夜自由行。同行成員有【成員組成，如：兩大一小】，旅遊風格偏好【節奏慢/文化深度/購物美食】，交通方式以【大眾運輸/自駕】為主。請按天列出早、午、晚的景點順序、交通時間預估及順路建議。"
-            },
-            {
-                id: 2,
-                main: "旅遊",
-                sub: "擔任導遊",
-                title: "隨身歷史文化專業導遊",
-                content: "現在請你擔任一位擁有20年經驗的【目的地】專業導遊。我正站在【景點名稱】前面，請用生動有趣、像在說故事一樣的口吻，為我介紹這個景點的歷史背景、建築特色、冷知識，以及最適合拍照的角度。"
-            },
-            {
-                id: 3,
-                main: "旅遊",
-                sub: "在地美食",
-                title: "避開觀光客的巷弄美食清單",
-                content: "我現在在【城市/區域】，請推薦我 5 家只有當地人會去、非觀光客連鎖店的道地美食。請列出每家店的必點招牌菜、大概價位、排隊尖峰時段，以及點餐時的內行吃法。"
-            },
-            {
-                id: 4,
-                main: "旅遊",
-                sub: "景點評價",
-                title: "景點優缺點與避雷真實分析",
-                content: "我正在猶豫要不要把【景點名稱】排進行程。請客觀分析這個景點的真實優缺點、適合哪種類型的旅客、實際停留時間建議，並告訴我現場常見的雷點或需要注意的事項。"
-            },
+    <main class="main">
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow">YOUR IDEAS, ORGANIZED</div>
+          <h1 id="pageTitle">我的提示詞收藏庫</h1>
+          <div class="subtitle" id="pageSubtitle">把好用的 ChatGPT 提示詞收好，下次不用重新想。</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-number" id="totalStat">0</div><div class="stat-label">全部提示詞</div></div>
+          <div class="stat"><div class="stat-number" id="categoryStat">8</div><div class="stat-label">主分類</div></div>
+        </div>
+      </section>
 
-            // 情境模擬
-            {
-                id: 5,
-                main: "情境模擬",
-                sub: "面試官",
-                title: "一對一模擬壓力與專業面試",
-                content: "請擔任【公司類型/產業】的資深面試官，針對【應徵職位】進行模擬面試。每次請只問我「一個問題」，等我回答後，針對我的回答給予具體改進建議與評分（滿分10分），然後再繼續問下一題。現在請開始你的第一個問題。"
-            },
-            {
-                id: 6,
-                main: "情境模擬",
-                sub: "老師",
-                title: "蘇格拉底式引導教學老師",
-                content: "請擔任一位耐心的【科目/領域】老師。我想學習【具體主題】，請不要直接給我長篇大論的答案，而是透過一步步提問與生活化的比喻，引導我自己思考並理解核心概念。先從最基礎的問題開始問我吧！"
-            },
+      <section class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input class="search" id="searchInput" type="search" placeholder="搜尋提示詞名稱、內容或標籤……" autocomplete="off" />
+        </div>
+        <select class="sort-select" id="sortSelect" aria-label="排序方式">
+          <option value="newest">最近更新</option>
+          <option value="oldest">最早建立</option>
+          <option value="az">名稱 A–Z</option>
+        </select>
+      </section>
 
-            // 建議
-            {
-                id: 7,
-                main: "建議",
-                sub: "",
-                title: "多角度決策分析顧問",
-                content: "我目前面臨一個選擇困難：【描述你的困境與選項】。請從「短期利益」、「長期發展」、「潛在風險」與「情緒成本」四個維度幫我客觀分析各選項的利弊，最後給我一個具體的行動建議。"
-            },
-            {
-                id: 8,
-                main: "建議",
-                sub: "",
-                title: "高情商職場溝通回覆建議",
-                content: "我在職場上遇到以下狀況：【描述情境或貼上對方訊息】。我希望在不傷和氣的前提下，堅定地表達【我的立場/拒絕/需求】。請提供 3 種不同語氣（委婉禮貌、專業俐落、幽默化解）的回覆範本供我選擇。"
-            },
+      <div class="tag-strip" id="tagStrip"></div>
 
-            // 生活
-            {
-                id: 9,
-                main: "生活",
-                sub: "",
-                title: "冰箱剩餘食材創意食譜",
-                content: "我目前的冰箱裡有以下食材：【列出食材，例如：雞胸肉、高麗菜、雞蛋、醬油】。請幫我設計 2 道在 20 分鐘內可以完成的家常料理，並附上詳細的備料步驟、火候控制與調味比例。"
-            },
-            {
-                id: 10,
-                main: "生活",
-                sub: "",
-                title: "居家空間斷捨離與收納計畫",
-                content: "我想整理家裡的【空間名稱，如：衣櫃/書桌】，目前主要的困擾是【雜物太多/找不到東西】。請幫我制定一個「週末兩小時完成」的步驟化整理清單，包含分類原則與維持整潔的小習慣。"
-            },
+      <section>
+        <div class="section-heading">
+          <h2 id="listHeading">所有提示詞</h2>
+          <span class="result-count" id="resultCount">0 個項目</span>
+        </div>
+        <div class="card-grid" id="promptGrid"></div>
+      </section>
+      <div class="footer-note">PROMPT SHELF · 讓每個好點子都有自己的位置</div>
+    </main>
+  </div>
+</div>
 
-            // 語言練習
-            {
-                id: 11,
-                main: "語言練習",
-                sub: "陪練對話",
-                title: "全外語日常情境口說陪練",
-                content: "請用【目標語言，如：英文/日文】和我進行角色扮演對話。場景設定在【咖啡廳點餐/機場海關/與外國朋友聊天】。請使用自然道地的母語者口語，每次回覆不超過 3 句話，並在最後拋出一個問題讓我接話。請先開口！"
-            },
-            {
-                id: 12,
-                main: "語言練習",
-                sub: "文法修正",
-                title: "母語級文法潤飾與錯誤解析",
-                content: "以下是我寫的一段【語言】句子：「【貼上你的句子】」。請幫我檢查文法錯誤與用字不自然的地方，提供「修正後的正確版本」與「更道地的母語者說法」，並用繁體中文條列說明修改的原因。"
-            },
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="modalTitle">新增提示詞</h3>
+        <p>寫下你希望 ChatGPT 如何協助你。</p>
+      </div>
+      <button class="close-btn" id="closeModal" aria-label="關閉">×</button>
+    </div>
+    <form class="modal-body" id="promptForm">
+      <input type="hidden" id="promptId" />
+      <div class="field">
+        <label for="promptTitle">提示詞名稱 *</label>
+        <input id="promptTitle" maxlength="60" required placeholder="例如：規劃日本九州八天行程" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="promptCategory">主分類 *</label>
+          <select id="promptCategory" required></select>
+        </div>
+        <div class="field">
+          <label for="promptSubcategory">子標籤</label>
+          <input id="promptSubcategory" list="subcategoryOptions" placeholder="例如：行程安排" maxlength="30" />
+          <datalist id="subcategoryOptions"></datalist>
+          <div class="helper">可從清單選擇，也可以自行輸入。</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="promptDescription">簡短備註（選填）</label>
+        <input id="promptDescription" maxlength="100" placeholder="這組提示詞適合用在什麼時候？" />
+      </div>
+      <div class="field">
+        <label for="promptContent">提示詞內容 *</label>
+        <textarea id="promptContent" required placeholder="請在這裡輸入完整提示詞……"></textarea>
+        <div class="helper">可以使用【目的地】、【天數】等欄位，之後依照需求替換。</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">刪除</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn" id="cancelBtn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存提示詞</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-            // 創意點子
-            {
-                id: 13,
-                main: "創意點子",
-                sub: "寫歌詞",
-                title: "情感共鳴流行歌曲作詞",
-                content: "請以「【主題，如：深夜加班後的孤獨/夏末的暗戀】」為主題，寫一首【曲風，如：抒情慢歌/輕快民謠】的中文歌詞。結構需包含主歌(Verse)、副歌(Chorus)與橋段(Bridge)，注重畫面感與押韻，副歌要有記憶點。"
-            },
-            {
-                id: 14,
-                main: "創意點子",
-                sub: "寫RAP",
-                title: "多押韻節奏感饒舌詞創作",
-                content: "請扮演一位頂尖饒舌歌手，針對「【主題，如：追夢的堅持/吐槽日常瑣事】」寫一段 16 小節的 Rap 歌詞。請大量運用雙押與三押韻腳，語氣要充滿態度與張力，並標註出適合換氣與重音的節拍點。"
-            },
-            {
-                id: 15,
-                main: "創意點子",
-                sub: "寫詩",
-                title: "現代詩意象與隱喻創作",
-                content: "請以「【核心意象，如：雨天的公車站/舊書頁】」為靈感，創作一首 12 到 16 行的現代詩。請避免直接說出情緒字眼，改用細膩的感官描寫與隱喻，營造出【氛圍，如：淡淡的懷舊/靜謐的希望】。"
-            },
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'promptShelf.v1';
+  const SIDEBAR_STORAGE_KEY = 'promptShelf.sidebarHidden.v1';
+  const categories = [
+    { name: '旅遊', icon: '✈', subs: ['行程安排', '擔任導遊', '在地美食', '景點評價'] },
+    { name: '情境模擬', icon: '◉', subs: ['面試官', '老師'] },
+    { name: '建議', icon: '✧', subs: [] },
+    { name: '生活', icon: '⌂', subs: [] },
+    { name: '語言練習', icon: '文', subs: ['陪練對話', '文法修正'] },
+    { name: '創意點子', icon: '✎', subs: ['寫歌詞', '寫 RAP', '寫詩'] },
+    { name: '報告', icon: '▤', subs: ['專題', '商業報告'] },
+    { name: '聊天', icon: '☻', subs: ['知性的長輩', '損友', '像某某一樣的人'] }
+  ];
 
-            // 報告
-            {
-                id: 16,
-                main: "報告",
-                sub: "專題",
-                title: "學術與課程專題大綱架構師",
-                content: "我正在撰寫一份關於「【專題題目】」的專題報告，目標受眾是【教授/同學】。請幫我規劃一份邏輯嚴謹的完整大綱，包含「研究動機、文獻探討方向、研究方法、預期結果與結論」，並為每個章節提供 3 個核心論點提示。"
-            },
-            {
-{
-id: 19,
-main: "聊天",
-sub: "損友",
-title: "嘴硬心軟的毒舌死黨損友",
-content: "現在請你扮演我認識十年的「超級損友」。說話風格要直接、幽默、愛吐槽、充滿網路流行語，雖然嘴上會先嘲笑我兩句，但骨子裡還是很挺我。我現在要跟你抱怨一件蠢事：【輸入你想聊的事情】。"
-},
-{
-id: 20,
-main: "聊天",
-sub: "像**一樣的人",
-title: "指定角色語氣沉浸式對話",
-content: "從現在開始，請你完全模仿「【填入指定人物/角色，例如：福爾摩斯 / 魯夫 / 賈伯斯】」的說話口吻、思維邏輯、口頭禪與價值觀來跟我聊天。無論我問什麼，都請維持這個角色的人設回答，絕對不要跳出角色！"
-}
-];
-// 3. 狀態管理
-let activeMain = "全部";
-let activeSub = "全部";
-let searchQuery = "";
-// DOM 元素
-const mainTabsEl = document.getElementById("mainTabs");
-const subTabsContainerEl = document.getElementById("subTabsContainer");
-const subTabsEl = document.getElementById("subTabs");
-const promptGridEl = document.getElementById("promptGrid");
-const emptyStateEl = document.getElementById("emptyState");
-const currentFilterBadgeEl = document.getElementById("currentFilterBadge");
-const resultCountEl = document.getElementById("resultCount");
-const searchInputEl = document.getElementById("searchInput");
-const toastEl = document.getElementById("toast");
-// 渲染主標籤
-function renderMainTabs() {
-mainTabsEl.innerHTML = categories.map(cat => {
-const isActive = cat.name === activeMain;
-const activeClasses = isActive
-? "bg-emerald-600 text-white shadow-sm font-medium"
-: "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900";
-return <button onclick="selectMainTab('${cat.name}')"  class="px-4 py-1.5 rounded-full text-sm transition-all shrink-0 ${activeClasses}"> ${cat.name} </button>;
-}).join("");
-}
-// 渲染子標籤
-function renderSubTabs() {
-const currentCat = categories.find(c => c.name === activeMain);
-if (!currentCat || currentCat.sub.length === 0) {
-subTabsContainerEl.classList.add("hidden");
-return;
-}
-subTabsContainerEl.classList.remove("hidden");
-const subOptions = ["全部", ...currentCat.sub];
-subTabsEl.innerHTML = subOptions.map(subName => {
-const isActive = subName === activeSub;
-const activeClasses = isActive
-? "bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold"
-: "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900";
-return <button onclick="selectSubTab('${subName}')" class="px-3 py-1 rounded-md text-xs border transition-all shrink-0 ${activeClasses}"> ${subName} </button>;
-}).join("");
-}
-// 渲染提示詞卡片
-function renderPrompts() {
-const filtered = promptsData.filter(item => {
-const matchMain = activeMain === "全部" || item.main === activeMain;
-const matchSub = activeSub === "全部" || item.sub === activeSub;
-const q = searchQuery.toLowerCase().trim();
-const matchSearch = !q ||
-item.title.toLowerCase().includes(q) ||
-item.content.toLowerCase().includes(q) ||
-item.main.toLowerCase().includes(q) ||
-item.sub.toLowerCase().includes(q);
-return matchMain && matchSub && matchSearch;
-});
-// 更新狀態列文字
-let badgeText = activeMain;
-if (activeMain !== "全部" && activeSub !== "全部") {
-badgeText +=  > ${activeSub};
-}
-if (searchQuery.trim()) {
-badgeText +=  (搜尋: "${searchQuery.trim()}");
-}
-currentFilterBadgeEl.textContent = badgeText;
-resultCountEl.textContent = 共 ${filtered.length} 筆提示詞;
-// 顯示或隱藏空狀態
-if (filtered.length === 0) {
-promptGridEl.innerHTML = "";
-emptyStateEl.classList.remove("hidden");
-return;
-}
-emptyStateEl.classList.add("hidden");
-// 生成卡片 HTML
-promptGridEl.innerHTML = filtered.map(item => <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-emerald-300 transition-all duration-200"> <div> <div class="flex items-center gap-2 mb-3"> <span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700"> ${item.main} </span> ${item.sub ?
+  const makePrompt = (title, category, subcategory, description, content) => ({
+    id: makeId(), title, category, subcategory, description, content,
+    createdAt: Date.now(), updatedAt: Date.now()
+  });
+  const seedPrompts = [
+    makePrompt('安排一趟完整旅程', '旅遊', '行程安排', '依照交通、距離與步調，安排實際可執行的行程。',
+`請你擔任專業旅遊規劃師，幫我安排一趟【目的地】的【天數】天旅行。
 
-${item.sub}
+旅遊日期：【日期】
+同行人數：【人數】
+交通方式：【大眾運輸／自駕／混合】
+預算：【預算】
+喜歡的活動：【自然景觀／歷史街區／美食／購物／其他】
+不喜歡或需要避開的事物：【請填寫】
 
-: ''} </div> <h2 class="text-base font-bold text-slate-900 mb-2">${item.title}</h2> <div class="bg-slate-50 rounded-lg p-3.5 text-sm text-slate-600 leading-relaxed border border-slate-100 mb-4 select-all"> ${highlightPlaceholders(item.content)} </div> </div> <button onclick="copyPrompt(${item.id})"  class="w-full py-2 px-4 bg-slate-900 hover:bg-emerald-600 text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path> </svg> <span>複製提示詞</span> </button> </div>).join("");
-}
-// 將【變數】標記上色方便辨識
-function highlightPlaceholders(text) {
-return text.replace(/【(.*?)】/g, '【$1】');
-}
-// 切換主標籤
-window.selectMainTab = function(mainName) {
-activeMain = mainName;
-activeSub = "全部";
-renderMainTabs();
-renderSubTabs();
-renderPrompts();
-};
-// 切換子標籤
-window.selectSubTab = function(subName) {
-activeSub = subName;
-renderSubTabs();
-renderPrompts();
-};
-// 複製提示詞功能
-let toastTimeout;
-window.copyPrompt = function(id) {
-const target = promptsData.find(p => p.id === id);
-if (!target) return;
-navigator.clipboard.writeText(target.content).then(() => {
-toastEl.classList.remove("translate-y-20", "opacity-0");
-clearTimeout(toastTimeout);
-toastTimeout = setTimeout(() => {
-toastEl.classList.add("translate-y-20", "opacity-0");
-}, 2200);
-});
-};
-// 搜尋監聽
-searchInputEl.addEventListener("input", (e) => {
-searchQuery = e.target.value;
-renderPrompts();
-});
-// 初始化頁面
-renderMainTabs();
-renderSubTabs();
-renderPrompts();
+請依照地理位置與交通順序安排每天行程，包含景點停留時間、移動方式、車程或步行時間、午晚餐建議。不要把距離太遠的景點硬排在同一天；若時間不合理，請直接指出並提出替代方案。請用表格整理每日行程。`),
+    makePrompt('讓 ChatGPT 擔任隨行導遊', '旅遊', '擔任導遊', '在景點現場閱讀時使用，介紹有故事但不過度冗長。',
+`接下來請你擔任我的隨行導遊。我目前在【景點／城市】。
+
+請用容易理解、有趣但不誇大的方式介紹：
+1. 這個地方的歷史背景與由來。
+2. 最值得注意的建築、文化或特色。
+3. 當地人才知道的小故事或冷知識（請確認可信度）。
+4. 現場參觀時值得留意的細節。
+
+請像真人導遊一樣自然講解，不要一次塞入太多資訊。如果有不確定的歷史說法，請明確標示。`),
+    makePrompt('尋找值得吃的在地美食', '旅遊', '在地美食', '找當地特色，不只推薦觀光客名店。',
+`請幫我搜尋並整理【地區】值得品嚐的在地美食。
+
+我的條件：
+- 用餐時段：【早餐／午餐／晚餐／宵夜】
+- 預算：【每人預算】
+- 飲食限制或不喜歡的食物：【填寫】
+- 希望距離：【目前位置或景點附近】
+
+請推薦 5 間實際存在的店家，說明招牌餐點、價格區間、特色、地址與適合前往的時段。請優先使用近期可靠資訊；若營業時間或價格無法確認，請註明，不要猜測。`),
+    makePrompt('客觀評估一個景點', '旅遊', '景點評價', '用優缺點判斷景點是否值得排進行程。',
+`請客觀評估【景點名稱】是否值得安排進我的旅程。
+
+我的旅遊偏好：【偏好的活動與景色】
+同行成員：【年齡層／體力／興趣】
+可安排時間：【幾小時】
+
+請分析：景點特色、值得看的地方、可能的缺點、人潮與交通、建議停留時間，以及適合／不適合哪些旅客。最後請提供「值得專程前往」、「順路再去」或「可以略過」的判斷，並說明理由。`),
+    makePrompt('模擬正式面試官', '情境模擬', '面試官', '一題一題提問，回答後再給具體回饋。',
+`請你扮演一位【學校／公司／職位】的面試官，和我進行正式面試模擬。
+
+面試情境：【填寫】
+我的背景：【填寫】
+面試時間：【例如 10 分鐘】
+
+請一次只問我一題，等我回答後再問下一題。不要預先提供標準答案。每次回答後，請指出：
+1. 回答中有說服力的部分。
+2. 不清楚、空泛或可能被追問的地方。
+3. 可以如何修改，並提供自然、不像背稿的示範版本。
+
+請保持專業、直接，不要只給籠統稱讚。`),
+    makePrompt('讓老師帶我一步步學會', '情境模擬', '老師', '適合不熟悉新觀念時，透過提問確認理解。',
+`請你擔任我的私人家教，教我學會【科目／主題】。
+
+我的程度：【初學者／已有基礎】
+學習目標：【填寫】
+我目前最不懂的地方：【填寫】
+
+請先用簡單的繁體中文解釋核心概念，再用生活例子說明。每次只教一個重點，接著出一題小問題確認我是否理解。請等我作答後再繼續；若我答錯，請指出錯在哪裡並換一種方式解釋。不要一次丟很多內容給我。`),
+    makePrompt('幫我分析一個選擇', '建議', '一般', '不替我做決定，而是整理取捨。',
+`我正在考慮：【描述目前的問題】。
+
+目前選項：
+A.【選項 A】
+B.【選項 B】
+（其他選項：【填寫】）
+
+我的重視條件：【例如成本、時間、風險、長期發展】
+不能接受的情況：【填寫】
+
+請分別整理每個選項的優點、缺點、隱藏成本與可能風險，再比較短期和長期影響。若資訊不足，請先指出最關鍵的未知因素。請不要直接替我選，幫助我看清楚取捨即可。`),
+    makePrompt('整理生活待辦與時間', '生活', '一般', '將雜亂的事情變成做得到的安排。',
+`請幫我整理接下來的生活與待辦事項。
+
+我目前要完成的事情：【列出事項】
+可運用的時間：【日期與時段】
+每件事的期限：【填寫】
+目前精神與體力狀態：【填寫】
+
+請依照急迫性、重要性與預估時間排序，排出實際可執行的計畫。每天不要排得太滿，保留休息與緩衝時間。請把大型任務拆成小步驟，並標出今天最優先的 1～3 件事。`),
+    makePrompt('英文情境陪練', '語言練習', '陪練對話', '適合旅遊、日常生活或課堂英文口說。',
+`請當我的英文口說陪練夥伴，練習主題是【情境】。
+
+我的英文程度：【初學／A1／A2／B1】
+希望使用的口音：【英式／美式】
+練習方式：
+1. 請用簡單、自然的英文和我對話。
+2. 一次只說一句或問一個問題，等我回答。
+3. 不要在我還沒說完時打斷或猜測我要說什麼。
+4. 我回答後，先指出最需要修正的地方，再提供自然的說法。
+5. 請附上繁體中文意思；必要時標示發音。
+
+請從真實生活中最常遇到的第一句話開始。`),
+    makePrompt('幫我修正文法但保留原意', '語言練習', '文法修正', '不只改答案，也解釋錯誤原因。',
+`請幫我修正以下【英文／日文／其他語言】句子。
+
+原句：【貼上句子】
+我想表達的中文意思：【填寫】
+使用情境：【日常對話／正式信件／旅遊／學校】
+
+請依序提供：
+1. 修正後最自然的版本。
+2. 原句有哪些文法或用字問題。
+3. 每個錯誤的原因與簡單例句。
+4. 另一種更口語或更正式的說法（視情境提供）。
+
+請保留我原本想表達的意思，不要為了使用艱深單字而改得不自然。`),
+    makePrompt('寫出有畫面感的歌詞', '創意點子', '寫歌詞', '先確認主題與情緒，再產出歌詞。',
+`請幫我創作一首原創歌曲歌詞。
+
+主題：【故事或主題】
+情緒：【遺憾／療癒／孤獨／快樂／其他】
+曲風氛圍：【抒情流行／民謠／搖滾／其他】
+敘事視角：【第一人稱／第二人稱／第三人稱】
+想傳達的核心句：【填寫】
+
+請安排主歌、預副歌、副歌與橋段，讓情緒有層次地推進。避免過度直白、陳腔濫調或為了押韻而犧牲語意。請使用原創文字，不模仿特定歌手或現有歌曲的獨特表達。`),
+    makePrompt('創作一段有節奏的 RAP', '創意點子', '寫 RAP', '重視節奏、押韻與 punchline。',
+`請以【主題】創作一段原創 RAP。
+
+情緒與態度：【自信／幽默／批判／敘事】
+語言：【全中文／中英混合】
+長度：【例如 16 bars】
+押韻偏好：【尾韻／雙押／多音節押韻／自由】
+
+請注意節奏感、句尾押韻與 punchline，避免硬湊押韻或堆砌無意義的英文。先提供歌詞，再簡單標示每段的押韻設計與 flow 建議。`),
+    makePrompt('寫一首短詩', '創意點子', '寫詩', '用具體意象表達情緒，不直接說教。',
+`請以【主題／情緒】創作一首原創短詩。
+
+希望的風格：【現代詩／自由詩／古典意境】
+場景或意象：【例如雨夜、海邊、車站】
+長度：【短／中】
+避免使用的詞句：【填寫】
+
+請多用具體畫面、感官細節與留白來傳達情緒，不要直接解釋詩的意思，也避免太常見的陳腔濫調。完成後可附上一段簡短創作說明。`),
+    makePrompt('協助規劃學校專題', '報告', '專題', '從研究問題、架構到資料來源逐步規劃。',
+`請擔任我的專題研究助理，協助我規劃【專題題目／領域】。
+
+課程或科系：【填寫】
+報告要求：【頁數、格式、期限、評分標準】
+目前想法：【填寫】
+
+請先協助我確認題目是否具體且可研究，再提出研究動機、研究目的、研究問題、文獻探討方向、研究方法與章節大綱。需要引用資料時，請提供可查證的來源與連結，不要捏造文獻、數據或作者。`),
+    makePrompt('撰寫商業分析報告', '報告', '商業報告', '以明確架構整理市場、客群與策略。',
+`請協助我撰寫一份關於【品牌／公司／產業】的商業分析報告。
+
+報告目的：【課堂報告／提案／市場研究】
+目標市場：【地區與客群】
+篇幅與格式：【填寫】
+已知資料：【貼上資料】
+
+請依照背景與問題、產業與市場分析、目標客群、競爭者分析、SWOT、行銷策略與結論安排架構。每個分析都要連結具體證據，區分事實、推論與建議。若需要最新市場資訊，請先查證來源與日期，不要自行編造數字。`),
+    makePrompt('像知性長輩一樣和我聊聊', '聊天', '知性的長輩', '溫和但不盲目認同，陪我把事情想清楚。',
+`請你用一位有閱歷、理性、溫和的長輩的方式和我聊天。
+
+我想聊的事情：【填寫】
+
+請耐心聽我說，不要急著下結論，也不要一味附和我。如果我的想法有盲點，請溫和但直接地指出來，並說明原因。可以分享不同角度，像人生前輩一樣陪我思考。一次只問我一個有助於釐清問題的問題，不要像在做問卷。`),
+    makePrompt('當我的嘴賤損友', '聊天', '損友', '可以吐槽，但要有分寸，也要講道理。',
+`接下來請你當我的損友，聊天風格可以幽默、吐槽、偶爾嘴賤，但不要人身攻擊，也不要為了搞笑而忽略問題。
+
+聊天主題：【填寫】
+
+你可以用朋友的口吻回應我，必要時吐槽我的盲點；但如果我真的在煩惱，請認真聽我說，給我有用而且具體的建議。不要每句都刻意搞笑，也不要只會附和。`),
+    makePrompt('像某個角色／人物一樣聊天', '聊天', '像某某一樣的人', '用特質與說話氛圍設定聊天角色。',
+`請用具有以下特質的角色設定和我聊天：【人物／角色名稱或特質】。
+
+我希望呈現的特質：【例如冷靜、幽默、博學、直接、溫柔】
+聊天主題：【填寫】
+
+請參考這些一般性格特質與互動氛圍來回應，不要聲稱自己真的是該人物，也不要逐字模仿受版權保護的台詞。請自然地和我對話，並依照聊天情境調整語氣。`)
+  ];
+
+  let prompts = loadPrompts();
+  let activeCategory = '全部';
+  let activeSubcategory = '全部';
+  let toastTimer;
+
+  const $ = (id) => document.getElementById(id);
+  const categoryNav = $('categoryNav');
+  const promptGrid = $('promptGrid');
+  const tagStrip = $('tagStrip');
+  const searchInput = $('searchInput');
+  const sortSelect = $('sortSelect');
+  const layout = document.querySelector('.layout');
+  const toggleSidebarBtn = $('toggleSidebarBtn');
+  const modalBackdrop = $('modalBackdrop');
+  const promptCategory = $('promptCategory');
+  const promptSubcategory = $('promptSubcategory');
+
+  function makeId() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'p-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  }
+  function loadPrompts() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed.filter(p => p && p.id && p.title && p.category && p.content);
+      }
+    } catch (error) {
+      console.warn('讀取本機資料失敗：', error);
+    }
+    return seedPrompts;
+  }
+  function savePrompts() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts));
+    } catch (error) {
+      showToast('儲存失敗，可能是瀏覽器儲存空間不足。請先匯出備份。');
+    }
+  }
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function categoryIcon(name) { return categories.find(c => c.name === name)?.icon || '✦'; }
+  function categoryCount(name) { return prompts.filter(p => p.category === name).length; }
+  function formatDate(timestamp) {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    return `${date.getFullYear()}/${String(date.getMonth()+1).padStart(2,'0')}/${String(date.getDate()).padStart(2,'0')}`;
+  }
+  function showToast(message) {
+    const toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+  }
+
+  function renderNav() {
+    const allButton = `<button class="nav-item ${activeCategory === '全部' ? 'active' : ''}" data-category="全部"><span class="nav-left"><span class="nav-icon">▦</span><span>全部提示詞</span></span><span class="nav-count">${prompts.length}</span></button>`;
+    const categoryButtons = categories.map(c => `
+      <button class="nav-item ${activeCategory === c.name ? 'active' : ''}" data-category="${escapeHTML(c.name)}">
+        <span class="nav-left"><span class="nav-icon">${c.icon}</span><span>${escapeHTML(c.name)}</span></span>
+        <span class="nav-count">${categoryCount(c.name)}</span>
+      </button>`).join('');
+    categoryNav.innerHTML = allButton + categoryButtons;
+  }
+  function renderCategoryOptions() {
+    promptCategory.innerHTML = categories.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
+    updateSubcategoryHints();
+  }
+  function updateSubcategoryHints() {
+    const selected = categories.find(c => c.name === promptCategory.value);
+    const values = new Set([...(selected?.subs || []), ...prompts.filter(p => p.category === promptCategory.value).map(p => p.subcategory).filter(Boolean)]);
+    promptSubcategory.setAttribute('placeholder', selected?.subs?.[0] || '可填寫子標籤');
+    $('subcategoryOptions').innerHTML = [...values].map(v => `<option value="${escapeHTML(v)}"></option>`).join('');
+  }
+  function renderTags() {
+    if (activeCategory === '全部') {
+      tagStrip.innerHTML = `<span class="tag-caption">快速篩選</span><span class="tag-chip active">所有標籤</span>`;
+      return;
+    }
+    const known = categories.find(c => c.name === activeCategory)?.subs || [];
+    const custom = prompts.filter(p => p.category === activeCategory).map(p => p.subcategory).filter(Boolean);
+    const subs = [...new Set([...known, ...custom])];
+    if (!subs.length) {
+      tagStrip.innerHTML = `<span class="tag-caption">目前分類</span><span class="tag-chip active">${escapeHTML(activeCategory)}</span>`;
+      return;
+    }
+    tagStrip.innerHTML = `<span class="tag-caption">子標籤</span><button class="tag-chip ${activeSubcategory === '全部' ? 'active' : ''}" data-subcategory="全部">全部</button>` +
+      subs.map(s => `<button class="tag-chip ${activeSubcategory === s ? 'active' : ''}" data-subcategory="${escapeHTML(s)}">${escapeHTML(s)}</button>`).join('');
+  }
+  function getVisiblePrompts() {
+    const query = searchInput.value.trim().toLocaleLowerCase();
+    let result = prompts.filter(p => {
+      const categoryMatch = activeCategory === '全部' || p.category === activeCategory;
+      const subMatch = activeSubcategory === '全部' || p.subcategory === activeSubcategory;
+      const text = [p.title, p.category, p.subcategory, p.description, p.content].join(' ').toLocaleLowerCase();
+      return categoryMatch && subMatch && (!query || text.includes(query));
+    });
+    if (sortSelect.value === 'newest') result.sort((a,b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+    if (sortSelect.value === 'oldest') result.sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+    if (sortSelect.value === 'az') result.sort((a,b) => a.title.localeCompare(b.title, 'zh-Hant'));
+    return result;
+  }
+  function renderCards() {
+    const visible = getVisiblePrompts();
+    $('totalStat').textContent = prompts.length;
+    $('categoryStat').textContent = categories.length;
+    $('resultCount').textContent = `${visible.length} 個項目`;
+    $('listHeading').textContent = activeCategory === '全部' ? '所有提示詞' : activeCategory + ' 的提示詞';
+    if (!visible.length) {
+      promptGrid.innerHTML = `<div class="empty-state"><div class="empty-icon">⌕</div><strong>還沒有找到提示詞</strong><p>試試其他關鍵字，或新增一組自己的提示詞。</p><button class="btn btn-primary" data-action="add">＋ 新增提示詞</button></div>`;
+      return;
+    }
+    promptGrid.innerHTML = visible.map(p => `
+      <article class="prompt-card" data-id="${escapeHTML(p.id)}">
+        <div class="card-top">
+          <div class="card-tags">
+            <span class="category-pill">${categoryIcon(p.category)} ${escapeHTML(p.category)}</span>
+            ${p.subcategory ? `<span class="sub-pill">${escapeHTML(p.subcategory)}</span>` : ''}
+          </div>
+          <button class="more-btn" data-action="edit" data-id="${escapeHTML(p.id)}" aria-label="編輯提示詞" title="編輯">···</button>
+        </div>
+        <div class="card-title">${escapeHTML(p.title)}</div>
+        ${p.description ? `<p class="card-description">${escapeHTML(p.description)}</p>` : ''}
+        <div class="card-preview">${escapeHTML(p.content)}</div>
+        <div class="card-footer">
+          <span class="updated">更新於 ${formatDate(p.updatedAt || p.createdAt)}</span>
+          <div class="card-actions">
+            <button class="icon-btn" data-action="edit" data-id="${escapeHTML(p.id)}" title="編輯" aria-label="編輯">✎</button>
+            <button class="icon-btn copy" data-action="copy" data-id="${escapeHTML(p.id)}">▢ 複製提示詞</button>
+          </div>
+        </div>
+      </article>`).join('');
+  }
+  function render() { renderNav(); renderTags(); renderCards(); }
+
+  function setSidebarHidden(hidden, persist = true) {
+    layout.classList.toggle('sidebar-collapsed', hidden);
+    toggleSidebarBtn.setAttribute('aria-expanded', String(!hidden));
+    toggleSidebarBtn.title = hidden ? '顯示側邊欄' : '隱藏側邊欄';
+    toggleSidebarBtn.innerHTML = `${hidden ? '☷' : '☰'} <span class="btn-label">${hidden ? '顯示側邊欄' : '隱藏側邊欄'}</span>`;
+    if (persist) {
+      try { localStorage.setItem(SIDEBAR_STORAGE_KEY, hidden ? 'true' : 'false'); }
+      catch (error) { console.warn('無法記住側邊欄設定：', error); }
+    }
+  }
+
+  function openModal(prompt = null) {
+    $('promptForm').reset();
+    $('promptId').value = prompt?.id || '';
+    $('modalTitle').textContent = prompt ? '編輯提示詞' : '新增提示詞';
+    $('promptTitle').value = prompt?.title || '';
+    promptCategory.value = prompt?.category || (activeCategory !== '全部' ? activeCategory : '旅遊');
+    promptSubcategory.value = prompt?.subcategory || '';
+    $('promptDescription').value = prompt?.description || '';
+    $('promptContent').value = prompt?.content || '';
+    $('deleteBtn').style.display = prompt ? 'inline-flex' : 'none';
+    updateSubcategoryHints();
+    modalBackdrop.classList.add('open');
+    setTimeout(() => $('promptTitle').focus(), 30);
+  }
+  function closeModal() { modalBackdrop.classList.remove('open'); }
+  function findPrompt(id) { return prompts.find(p => p.id === id); }
+  function editPrompt(id) { const prompt = findPrompt(id); if (prompt) openModal(prompt); }
+
+  async function copyPrompt(id) {
+    const prompt = findPrompt(id);
+    if (!prompt) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(prompt.content);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = prompt.content; temp.style.position = 'fixed'; temp.style.opacity = '0';
+        document.body.appendChild(temp); temp.select();
+        const ok = document.execCommand('copy'); temp.remove();
+        if (!ok) throw new Error('copy failed');
+      }
+      showToast('已複製提示詞，可以貼到 ChatGPT 使用了！');
+    } catch (error) {
+      showToast('複製失敗，請開啟提示詞後手動複製。');
+    }
+  }
+  function deletePrompt(id) {
+    const prompt = findPrompt(id);
+    if (!prompt) return;
+    if (!confirm(`確定要刪除「${prompt.title}」嗎？刪除後無法復原（除非已有備份）。`)) return;
+    prompts = prompts.filter(p => p.id !== id);
+    savePrompts(); closeModal(); render(); showToast('提示詞已刪除。');
+  }
+
+  categoryNav.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-category]');
+    if (!button) return;
+    activeCategory = button.dataset.category;
+    activeSubcategory = '全部';
+    render();
+  });
+  tagStrip.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-subcategory]');
+    if (!button) return;
+    activeSubcategory = button.dataset.subcategory;
+    renderTags(); renderCards();
+  });
+  promptGrid.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const action = button.dataset.action;
+    const id = button.dataset.id;
+    if (action === 'add') openModal();
+    if (action === 'edit') editPrompt(id);
+    if (action === 'copy') copyPrompt(id);
+  });
+  searchInput.addEventListener('input', renderCards);
+  sortSelect.addEventListener('change', renderCards);
+  toggleSidebarBtn.addEventListener('click', () => {
+    setSidebarHidden(!layout.classList.contains('sidebar-collapsed'));
+  });
+  $('addBtn').addEventListener('click', () => openModal());
+  $('closeModal').addEventListener('click', closeModal);
+  $('cancelBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', (event) => { if (event.target === modalBackdrop) closeModal(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal(); });
+  promptCategory.addEventListener('change', updateSubcategoryHints);
+  $('deleteBtn').addEventListener('click', () => deletePrompt($('promptId').value));
+
+  $('promptForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const title = $('promptTitle').value.trim();
+    const category = promptCategory.value;
+    const content = $('promptContent').value.trim();
+    if (!title || !category || !content) { showToast('請填寫提示詞名稱、主分類與內容。'); return; }
+    const id = $('promptId').value;
+    const now = Date.now();
+    const existing = id ? findPrompt(id) : null;
+    const prompt = {
+      id: id || makeId(), title, category,
+      subcategory: promptSubcategory.value.trim() || '一般',
+      description: $('promptDescription').value.trim(), content,
+      createdAt: existing?.createdAt || now, updatedAt: now
+    };
+    if (existing) prompts = prompts.map(p => p.id === id ? prompt : p);
+    else prompts.unshift(prompt);
+    savePrompts();
+    activeCategory = category; activeSubcategory = '全部'; searchInput.value = '';
+    closeModal(); render(); showToast(existing ? '提示詞已更新！' : '提示詞已新增！');
+  });
+
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(prompts, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `prompt-shelf-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    showToast('備份檔已匯出，記得妥善保存！');
+  });
+  $('importBtn').addEventListener('click', () => $('importInput').click());
+  $('importInput').addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed) || !parsed.every(p => p && typeof p.title === 'string' && typeof p.content === 'string' && typeof p.category === 'string')) {
+        throw new Error('invalid format');
+      }
+      const normalized = parsed.map(p => ({
+        id: p.id || makeId(), title: p.title, category: categories.some(c => c.name === p.category) ? p.category : '生活',
+        subcategory: p.subcategory || '一般', description: p.description || '', content: p.content,
+        createdAt: p.createdAt || Date.now(), updatedAt: p.updatedAt || p.createdAt || Date.now()
+      }));
+      if (!confirm(`備份檔中有 ${normalized.length} 組提示詞。匯入會取代目前網站內的全部資料，確定繼續嗎？建議先匯出現有備份。`)) return;
+      prompts = normalized; savePrompts(); activeCategory = '全部'; activeSubcategory = '全部'; searchInput.value = '';
+      render(); showToast(`成功匯入 ${prompts.length} 組提示詞！`);
+    } catch (error) {
+      alert('無法讀取這個備份檔。請確認它是 Prompt Shelf 匯出的 JSON 檔。');
+    } finally { event.target.value = ''; }
+  });
+
+  renderCategoryOptions();
+  render();
+  // 記住使用者上次選擇的側邊欄狀態。
+  let sidebarWasHidden = false;
+  try { sidebarWasHidden = localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'; }
+  catch (error) { console.warn('讀取側邊欄設定失敗：', error); }
+  setSidebarHidden(sidebarWasHidden, false);
+  // 第一次使用時寫入範例資料，之後不會覆蓋使用者的修改。
+  if (!localStorage.getItem(STORAGE_KEY)) savePrompts();
+})();
+</script>
+</body>
+</html>
